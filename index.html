@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANIME WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b12;color:#f5f2ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#151420;border-bottom:1px solid #302b40}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;color:#d6b5ff}
+header p{color:#9992aa;font-size:12px}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#11101a}
+nav button,.action{border:0;border-radius:9px;padding:12px 16px;background:#29243a;color:white;white-space:nowrap}
+nav button.active,.action{background:#8556c9}
+main{padding:16px;max-width:850px;margin:auto}
+h2{font-size:21px}
+.muted{color:#aaa2b8;font-size:13px}
+.card{background:#171521;border:1px solid #302a40;border-radius:15px;padding:15px;margin:12px 0}
+.characters{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.character{background:#201b2d;border:1px solid #3b3150;border-radius:14px;padding:14px;cursor:pointer}
+.avatar{height:125px;border-radius:10px;background:linear-gradient(145deg,#413052,#171521);display:grid;place-items:center;font-size:55px}
+.character h3{margin-bottom:5px}
+input,textarea{width:100%;padding:13px;background:#100f18;border:1px solid #393248;border-radius:9px;color:white;margin:7px 0}
+textarea{min-height:90px;resize:vertical}
+button{cursor:pointer}
+.chatbox{height:310px;overflow-y:auto;background:#100f18;border-radius:12px;padding:12px}
+.message{padding:11px;border-radius:12px;margin:8px 0;max-width:85%;font-size:14px;line-height:1.5}
+.bot{background:#292238}
+.user{background:#7046a8;margin-left:auto}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ANIME WORLD</div>
+<p>Your world. Your characters. Your stories.</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Discover</button>
+<button onclick="showPage('chat',this)">Chatrooms</button>
+<button onclick="showPage('create',this)">Create Character</button>
+<button onclick="showPage('wardrobe',this)">Wardrobe</button>
+</nav>
+
+<main>
+<section id="home">
+<h2>Discover Characters</h2>
+<p class="muted">Meet characters and explore their stories.</p>
+<div class="characters" id="characterList"></div>
+</section>
+
+<section id="chat" class="hidden">
+<div class="card">
+<h2 id="chatName">Character Chat</h2>
+<p class="muted" id="chatDescription">Select a character to begin.</p>
+<div class="chatbox" id="messages"></div>
+<div class="row">
+<input id="chatInput" placeholder="Write a message..." />
+<button class="action" onclick="sendMessage()">Send</button>
+</div>
+<p class="muted">Demo mode: responses are scripted until an AI service is connected.</p>
+</div>
+</section>
+
+<section id="create" class="hidden">
+<div class="card">
+<h2>Create a Character</h2>
+<input id="newName" placeholder="Character name">
+<input id="newPersonality" placeholder="Personality (e.g. confident, quiet)">
+<textarea id="newDescription" placeholder="Character backstory and description"></textarea>
+<button class="action" onclick="createCharacter()">Create Character</button>
+</div>
+</section>
+
+<section id="wardrobe" class="hidden">
+<h2>Wardrobe Studio</h2>
+<p class="muted">A starter wardrobe customization preview.</p>
+<div class="card">
+<div class="avatar" id="outfitPreview">👘</div>
+<h3>Choose an outfit</h3>
+<div class="row">
+<button class="action" onclick="changeOutfit('👔')">Formal</button>
+<button class="action" onclick="changeOutfit('🧥')">Jacket</button>
+<button class="action" onclick="changeOutfit('👕')">Casual</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>ANIME WORLD · EARLY DEVELOPMENT</footer>
+
+<script>
+let characters=[
+{name:"Akira",personality:"Calm and thoughtful",description:"A quiet student who enjoys exploring new places."},
+{name:"Mika",personality:"Cheerful and curious",description:"An energetic artist who loves meeting new people."}
+];
+
+let selected=null;
+
+function renderCharacters(){
+const list=document.getElementById("characterList");
+list.innerHTML="";
+characters.forEach((c,i)=>{
+const card=document.createElement("div");
+card.className="character";
+card.innerHTML=`<div class="avatar">🌸</div><h3></h3><p class="muted"></p><button class="action">Chat</button>`;
+card.querySelector("h3").textContent=c.name;
+card.querySelector("p").textContent=c.personality;
+card.querySelector("button").onclick=()=>openChat(i);
+list.appendChild(card);
+});
+}
+
+function showPage(id,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+}
+
+function openChat(i){
+selected=characters[i];
+document.getElementById("chatName").textContent=selected.name;
+document.getElementById("chatDescription").textContent=selected.description;
+document.getElementById("messages").innerHTML="";
+addMessage("Hello! It's nice to meet you. What would you like to talk about?","bot");
+showPage("chat",document.querySelectorAll("nav button")[1]);
+}
+
+function addMessage(text,type){
+const box=document.getElementById("messages");
+const msg=document.createElement("div");
+msg.className="message "+type;
+msg.textContent=text;
+box.appendChild(msg);
+box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+const input=document.getElementById("chatInput");
+const text=input.value.trim();
+if(!text||!selected)return;
+addMessage(text,"user");
+input.value="";
+addMessage("I'm listening! This is a demo character. An AI conversation engine will be connected in a later development stage.","bot");
+}
+
+function createCharacter(){
+const name=document.getElementById("newName").value.trim();
+const personality=document.getElementById("newPersonality").value.trim();
+const description=document.getElementById("newDescription").value.trim();
+if(!name||!personality){alert("Please enter a name and personality.");return;}
+characters.push({name,personality,description:description||"A newly created character."});
+renderCharacters();
+document.getElementById("newName").value="";
+document.getElementById("newPersonality").value="";
+document.getElementById("newDescription").value="";
+alert("Character created!");
+}
+
+function changeOutfit(emoji){
+document.getElementById("outfitPreview").textContent=emoji;
+}
+
+renderCharacters();
+</script>
+</body>
+</html>
